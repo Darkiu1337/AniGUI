@@ -1,0 +1,17 @@
+# Dependências e builds locais
+node_modules/
+dist/
+*.zip
+*.exe
+
+# Dados pessoais, sessão, cache e downloads do usuário
+anitsu_config.json
+catalog_cache.json
+playlists.json
+downloads/
+
+# Logs e arquivos temporários
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

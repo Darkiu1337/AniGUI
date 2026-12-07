@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AniGUI — Nuvem Anitsu</title>
+    <link rel="icon" href="anigui.png?v=8" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=16">
+    <link rel="stylesheet" href="modern-ui.css?v=16">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Connection Modal -->
+        <div id="connect-modal" class="modal open">
+            <div class="modal-content glass login-card">
+                <div class="login-brand">
+                    <div class="brand-badge">
+                        <img src="anigui.png?v=8" class="anitsu-logo-img" alt="AniGUI">
+                    </div>
+                    <div>
+                        <h2>AniGUI</h2>
+                        <span class="brand-sub">v4.1 Web · nuvem.twicestans.moe</span>
+                    </div>
+                </div>
+                <p class="login-lead">Navegue pelo catálogo visual, assista via MPV/VLC nativo, leia mangás (.cbz), organize playlists e baixe episódios em paralelo.</p>
+
+                <div id="login-fields-anitsu">
+                    <button id="btn-auto-login" class="btn-primary btn-discord">
+                        <i class="fa-brands fa-discord"></i> Conectar com o Discord
+                    </button>
+                    <p id="oauth-status" class="oauth-status-text">
+                        <i class="fa-solid fa-spinner fa-spin mr-5"></i>
+                        Aguardando autorização no Discord...
+                    </p>
+                    <div id="oauth-fallback" class="hidden" style="margin-top:12px;">
+                        <p class="mb-10 text-left text-secondary" style="font-size:0.85rem;">
+                            Caiu no site principal em vez de voltar ao app? Copie a URL da página
+                            (ela contém <code class="text-warning">?code=...</code>) e cole abaixo:
+                        </p>
+                        <div class="input-group mb-15">
+                            <textarea id="oauth-code" rows="2" placeholder="Cole aqui o código ou a URL com ?code=..." class="textarea-cookie"></textarea>
+                        </div>
+                        <button id="btn-oauth-finish" class="btn-primary">Concluir login com código</button>
+                    </div>
+
+                    <div class="text-center my-15">
+                        <button id="btn-toggle-manual" class="btn-link">
+                            <i class="fa-solid fa-key"></i> Avançado: Inserir Cookie Manualmente
+                        </button>
+                    </div>
+
+                    <div id="manual-cookie-section" class="hidden">
+                        <p class="mb-10 text-left text-secondary" style="font-size:0.85rem;">
+                            Cole o cabeçalho <code class="text-warning">Cookie</code> de <code>nuvem.twicestans.moe</code> na caixa abaixo.
+                        </p>
+                        <div class="input-group mb-15">
+                            <textarea id="anitsu-cookie" rows="4" placeholder="String do Cookie..." class="textarea-cookie"></textarea>
+                        </div>
+                        <button id="btn-connect" class="btn-primary">Conectar Manualmente</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Folder Modal -->
+        <div id="new-folder-modal" class="modal hidden">
+            <div class="modal-content glass">
+                <h3 class="text-primary">Criar Nova Pasta</h3>
+                <div class="input-group mt-20">
+                    <i class="fa-solid fa-folder"></i>
+                    <input type="text" id="new-folder-name" placeholder="Nome da Pasta">
+                </div>
+                <div class="flex gap-10">
+                    <button id="btn-create-folder-cancel" class="btn-action flex-1">Cancelar</button>
+                    <button id="btn-create-folder-confirm" class="btn-primary flex-1 m-0">Criar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add to Playlist Modal -->
+        <div id="add-playlist-modal" class="modal hidden">
+            <div class="modal-content glass" style="max-width: 440px;">
+                <h3 class="text-primary" style="margin-bottom: 6px;"><i class="fa-solid fa-list-ul"></i> Adicionar à Playlist</h3>
+                <p id="add-playlist-item-name" class="text-secondary" style="font-size:0.84rem; margin-bottom:16px; word-break: break-word;"></p>
+                <div id="add-playlist-list" class="add-playlist-list"></div>
+                <div class="input-with-button" style="margin-top:12px; margin-bottom:16px;">
+                    <div class="input-group flex-1">
+                        <i class="fa-solid fa-plus"></i>
+                        <input type="text" id="quick-new-playlist-name" placeholder="Nova playlist...">
+                    </div>
+                    <button type="button" id="btn-quick-create-playlist" class="btn-pick-folder">Criar</button>
+                </div>
+                <button type="button" id="btn-add-playlist-close" class="btn-action" style="width:100%;">Fechar</button>
+            </div>
+        </div>
+
+        <!-- About Modal -->
+        <div id="about-modal" class="modal hidden">
+            <div class="modal-content glass about-modal-card">
+                <div class="about-hero">
+                    <div class="brand-badge brand-badge-lg"><img src="anigui.png?v=8" class="anitsu-logo-img" alt="AniGUI"></div>
+                    <h2 class="text-primary">AniGUI</h2>
+                    <span class="version-pill">v4.1.0 · Web Edition</span>
+                </div>
+                <div class="about-credits">
+                    <p class="about-credits-title">Créditos &amp; Recursos</p>
+                    <div class="about-credits-list">
+                        <div><strong>Mahakali</strong> — Primeira ideia, streaming e desenvolvimento inicial.</div>
+                        <div><strong>ViniciusXL &amp; ZLKing</strong> — Busca, integração JikanAPI e renovação de sessão.</div>
+                        <div><strong>KingVegeta &amp; Skap</strong> — Login Discord, Modo Catálogo e APIs da Nuvem.</div>
+                        <div><strong>AniGUI Web v4.1</strong> — Domínios <code>twicestans.moe</code>, busca direta na nuvem, leitor de mangá <code>.cbz</code>, playlists com shuffle, MPV/VLC nativos e interface redesenhada.</div>
+                    </div>
+                </div>
+                <div class="about-shortcuts">
+                    <p class="about-credits-title">Atalhos de Teclado</p>
+                    <div class="shortcuts-grid">
+                        <span><kbd>/</kbd> ou <kbd>Ctrl+K</kbd> Buscar</span>
+                        <span><kbd>Alt+←</kbd> / <kbd>Alt+→</kbd> Histórico</span>
+                        <span><kbd>T</kbd> Painel de transferências</span>
+                        <span><kbd>←</kbd> / <kbd>→</kbd> Páginas no leitor CBZ</span>
+                    </div>
+                </div>
+                <div class="flex gap-10">
+                    <button id="btn-about-close" class="btn-primary flex-1 m-0">Fechar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- First Run Mode Selection Modal -->
+        <div id="first-run-modal" class="modal hidden">
+            <div class="modal-content glass" style="max-width: 520px; text-align: center; padding: 32px;">
+                <div class="settings-icon-glow" style="margin: 0 auto 20px auto; width: 62px; height: 62px; display: flex; align-items: center; justify-content: center; border-radius: 18px;">
+                    <i class="fa-solid fa-shapes" style="font-size: 1.7rem; color: var(--accent-primary);"></i>
+                </div>
+                <h3 class="text-primary" style="font-size: 1.45rem; margin-bottom: 10px;">Bem-vindo ao AniGUI!</h3>
+                <p class="text-secondary" style="font-size: 0.94rem; margin-bottom: 24px; line-height: 1.55;">
+                    Escolha o modo inicial de navegação (você pode alternar a qualquer momento na barra superior):
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button id="btn-choose-catalog" class="first-run-option-btn">
+                        <div class="first-run-btn-icon-wrapper catalog-icon">
+                            <i class="fa-solid fa-images"></i>
+                        </div>
+                        <div>
+                            <strong class="first-run-btn-title">Modo Catálogo <span class="first-run-badge badge-recommended">Visual</span></strong>
+                            <span class="first-run-btn-desc">Pôsteres em alta resolução, notas do MAL, filtros por gênero/ano e busca integrada.</span>
+                        </div>
+                    </button>
+                    <button id="btn-choose-browser" class="first-run-option-btn">
+                        <div class="first-run-btn-icon-wrapper success-icon">
+                            <i class="fa-solid fa-folder-tree"></i>
+                        </div>
+                        <div>
+                            <strong class="first-run-btn-title">Modo Pastas / Explorer</strong>
+                            <span class="first-run-btn-desc">Navegação direta por diretórios de animes, mangás (.cbz) e músicas.</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content glass settings-modal-content">
+                <div class="settings-header">
+                    <div class="settings-title-wrapper">
+                        <div class="settings-icon-glow">
+                            <i class="fa-solid fa-sliders settings-header-icon"></i>
+                        </div>
+                        <div>
+                            <h3>Configurações</h3>
+                            <span class="settings-subtitle">Temas, downloads e player nativo (MPV / VLC)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-form-body">
+                    <!-- Section: Aparência -->
+                    <div class="settings-section">
+                        <h4 class="settings-section-title"><i class="fa-solid fa-palette"></i> Aparência &amp; Tema</h4>
+                        <div id="theme-swatches" class="theme-swatches-grid" role="radiogroup" aria-label="Selecionar tema">
+                            <button type="button" class="theme-swatch" data-theme-value="obsidian">
+                                <span class="swatch-dot" style="background: linear-gradient(135deg, #18181b, #5ea3ff);"></span>
+                                <span>Obsidian</span>
+                            </button>
+                            <button type="button" class="theme-swatch" data-theme-value="default">
+                                <span class="swatch-dot" style="background: linear-gradient(135deg, #6366f1, #a855f7);"></span>
+                                <span>Nebula</span>
+                            </button>
+                            <button type="button" class="theme-swatch" data-theme-value="catppuccin">
+                                <span class="swatch-dot" style="background: linear-gradient(135deg, #cba6f7, #89b4fa);"></span>
+                                <span>Catppuccin</span>
+                            </button>
+                            <button type="button" class="theme-swatch" data-theme-value="amethyst">
+                                <span class="swatch-dot" style="background: linear-gradient(135deg, #ff79c6, #bd93f9);"></span>
+                                <span>Ametista</span>
+                            </button>
+                            <button type="button" class="theme-swatch" data-theme-value="midnight">
+                                <span class="swatch-dot" style="background: linear-gradient(135deg, #00cfff, #38bdf8);"></span>
+                                <span>Midnight</span>
+                            </button>
+                            <button type="button" class="theme-swatch" data-theme-value="forest">
+                                <span class="swatch-dot" style="background: linear-gradient(135deg, #00e676, #34d399);"></span>
+                                <span>Forest</span>
+                            </button>
+                            <button type="button" class="theme-swatch" data-theme-value="crimson">
+                                <span class="swatch-dot" style="background: linear-gradient(135deg, #ff1744, #ff6b8a);"></span>
+                                <span>Crimson</span>
+                            </button>
+                            <button type="button" class="theme-swatch" data-theme-value="aqua">
+                                <span class="swatch-dot" style="background: linear-gradient(135deg, #06b6d4, #22d3ee);"></span>
+                                <span>Aqua</span>
+                            </button>
+                            <button type="button" class="theme-swatch" data-theme-value="light">
+                                <span class="swatch-dot" style="background: linear-gradient(135deg, #f8fafc, #94a3b8);"></span>
+                                <span>Claro</span>
+                            </button>
+                            <button type="button" class="theme-swatch hidden" id="swatch-omarchy" data-theme-value="omarchy">
+                                <span class="swatch-dot swatch-dot-omarchy" style="background: linear-gradient(135deg, #60a5fa, #34d399);"></span>
+                                <span>Omarchy</span>
+                            </button>
+                        </div>
+                        <div class="settings-field hidden">
+                            <select id="settings-theme" class="settings-select">
+                                <option value="obsidian">Obsidian</option>
+                                <option value="default">Nebula</option>
+                                <option value="catppuccin">Catppuccin</option>
+                                <option value="amethyst">Ametista</option>
+                                <option value="midnight">Midnight</option>
+                                <option value="forest">Forest</option>
+                                <option value="crimson">Crimson</option>
+                                <option value="aqua">Aqua</option>
+                                <option value="light">Claro</option>
+                                <option value="omarchy">Omarchy</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section: Downloads -->
+                    <div class="settings-section">
+                        <h4 class="settings-section-title"><i class="fa-solid fa-download"></i> Downloads</h4>
+                        <div class="settings-field">
+                            <label class="settings-label" for="settings-download-dir">Diretório de Destino</label>
+                            <div class="input-with-button">
+                                <div class="input-group flex-1">
+                                    <i class="fa-solid fa-folder-tree"></i>
+                                    <input type="text" id="settings-download-dir" spellcheck="false" placeholder="ex: /home/usuario/Downloads/Animes">
+                                </div>
+                                <button type="button" id="btn-pick-download-dir" class="btn-pick-folder hidden" title="Selecionar pasta">
+                                    <i class="fa-solid fa-folder-open"></i> Escolher
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="settings-row-grid">
+                            <div class="settings-field">
+                                <label class="settings-label" for="settings-download-threads">Conexões por Arquivo</label>
+                                <div class="input-group">
+                                    <i class="fa-solid fa-network-wired"></i>
+                                    <input type="number" id="settings-download-threads" placeholder="ex: 2" min="1" max="4">
+                                </div>
+                            </div>
+
+                            <div class="settings-field">
+                                <label class="settings-label" for="settings-download-concurrency">Downloads Simultâneos</label>
+                                <div class="input-group">
+                                    <i class="fa-solid fa-bars-progress"></i>
+                                    <input type="number" id="settings-download-concurrency" placeholder="ex: 2" min="1" max="4">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Player Externo -->
+                    <div class="settings-section">
+                        <div class="settings-section-header-row">
+                            <h4 class="settings-section-title"><i class="fa-solid fa-play"></i> Player Externo</h4>
+                            <span id="settings-mpv-status" class="mpv-status-pill">Verificando...</span>
+                        </div>
+                        <div class="player-choice-row">
+                            <button type="button" class="player-choice-btn active" id="btn-player-mpv" data-player="mpv">
+                                <i class="fa-solid fa-circle-play"></i> MPV (Recomendado)
+                            </button>
+                            <button type="button" class="player-choice-btn" id="btn-player-vlc" data-player="vlc">
+                                <i class="fa-solid fa-cone-striped fa-film"></i> VLC
+                            </button>
+                        </div>
+                        <div class="settings-field" style="margin-top:10px;">
+                            <label class="settings-label" for="settings-mpv-path">Caminho do Binário MPV</label>
+                            <div class="input-with-button">
+                                <div class="input-group flex-1">
+                                    <i class="fa-solid fa-terminal"></i>
+                                    <input type="text" id="settings-mpv-path" spellcheck="false" placeholder="ex: /usr/bin/mpv">
+                                </div>
+                                <button type="button" id="btn-pick-mpv-path" class="btn-pick-folder hidden" title="Selecionar executável do MPV">
+                                    <i class="fa-solid fa-folder-open"></i> Escolher
+                                </button>
+                            </div>
+                        </div>
+                        <div class="settings-field hidden" id="vlc-path-field">
+                            <label class="settings-label" for="settings-vlc-path">Caminho do Binário VLC</label>
+                            <div class="input-with-button">
+                                <div class="input-group flex-1">
+                                    <i class="fa-solid fa-terminal"></i>
+                                    <input type="text" id="settings-vlc-path" spellcheck="false" placeholder="ex: /usr/bin/vlc">
+                                </div>
+                                <button type="button" id="btn-pick-vlc-path" class="btn-pick-folder hidden" title="Selecionar executável do VLC">
+                                    <i class="fa-solid fa-folder-open"></i> Escolher
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Navegação -->
+                    <div class="settings-section">
+                        <h4 class="settings-section-title"><i class="fa-solid fa-compass"></i> Navegação</h4>
+                        <div class="settings-field">
+                            <div class="settings-toggle-row" style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
+                                <div style="flex: 1;">
+                                    <label class="settings-label" for="settings-catalog-mode" style="margin-bottom: 4px; display: block;">Iniciar no Modo Catálogo</label>
+                                    <span class="settings-description" style="font-size: 0.82em; color: var(--text-secondary); display: block; line-height: 1.35;">Exibe pôsteres, filtros avançados e notas do MyAnimeList na tela inicial.</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="settings-catalog-mode">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-footer">
+                    <button id="btn-settings-cancel" class="btn-settings-action btn-cancel">Cancelar</button>
+                    <button id="btn-settings-save" class="btn-settings-action btn-save">Salvar Alterações</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Built-in Manga / Comic (.cbz) Reader Overlay -->
+        <div id="cbz-reader-modal" class="cbz-reader-overlay hidden">
+            <div class="cbz-reader-topbar">
+                <div class="cbz-topbar-left">
+                    <button type="button" id="cbz-btn-close" class="btn-icon" title="Fechar Leitor (Esc)">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div class="cbz-title-block">
+                        <span id="cbz-title" class="cbz-title">Mangá</span>
+                        <span id="cbz-page-indicator" class="cbz-page-indicator">Carregando...</span>
+                    </div>
+                </div>
+                <div class="cbz-topbar-controls">
+                    <div class="cbz-mode-group">
+                        <button type="button" class="cbz-mode-btn active" data-cbz-mode="single" title="Página Única">Única</button>
+                        <button type="button" class="cbz-mode-btn" data-cbz-mode="double" title="Página Dupla">Dupla</button>
+                        <button type="button" class="cbz-mode-btn" data-cbz-mode="webtoon" title="Rolagem Vertical">Webtoon</button>
+                    </div>
+                    <button type="button" id="cbz-zoom-out" class="btn-icon" title="Diminuir Zoom"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                    <span id="cbz-zoom-label" class="cbz-zoom-label">100%</span>
+                    <button type="button" id="cbz-zoom-in" class="btn-icon" title="Aumentar Zoom"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                    <button type="button" id="cbz-fullscreen" class="btn-icon" title="Tela Cheia"><i class="fa-solid fa-expand"></i></button>
+                </div>
+            </div>
+            <div id="cbz-reader-stage" class="cbz-reader-stage">
+                <div id="cbz-loading" class="cbz-loading">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span>Carregando páginas do arquivo CBZ...</span>
+                </div>
+                <div id="cbz-pages-container" class="cbz-pages-container"></div>
+            </div>
+            <div class="cbz-reader-bottombar" id="cbz-bottombar">
+                <button type="button" id="cbz-prev" class="btn-icon" title="Página Anterior (←)"><i class="fa-solid fa-chevron-left"></i></button>
+                <input type="range" id="cbz-slider" min="0" max="0" value="0" class="cbz-slider">
+                <button type="button" id="cbz-next" class="btn-icon" title="Próxima Página (→)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div id="workspace" class="workspace hidden">
+            <div class="panel glass browser-panel">
+                <div class="panel-header topbar">
+                    <div class="topbar-left">
+                        <div class="topbar-brand" id="topbar-home-btn" title="Ir para o Início">
+                            <span class="topbar-brand-icon"><img src="anigui.png?v=8" class="anitsu-logo-img" alt="AniGUI"></span>
+                            <span class="topbar-brand-name">AniGUI</span>
+                        </div>
+
+                        <div class="nav-controls flex gap-5">
+                            <button class="btn-icon" id="btn-back" title="Voltar (Alt+←)" style="opacity: 0.5; cursor: not-allowed;"><i class="fa-solid fa-arrow-left"></i></button>
+                            <button class="btn-icon" id="btn-forward" title="Avançar (Alt+→)" style="opacity: 0.5; cursor: not-allowed;"><i class="fa-solid fa-arrow-right"></i></button>
+                            <button class="btn-icon" id="btn-up" title="Subir um Nível"><i class="fa-solid fa-arrow-up"></i></button>
+                        </div>
+
+                        <!-- 3-way Mode Switcher -->
+                        <div class="mode-switcher" id="mode-switcher">
+                            <button type="button" class="mode-switch-btn" id="btn-mode-catalog" title="Catálogo Visual de Animes">
+                                <i class="fa-solid fa-clapperboard"></i> <span>Catálogo</span>
+                            </button>
+                            <button type="button" class="mode-switch-btn" id="btn-mode-browser" title="Navegador de Pastas">
+                                <i class="fa-solid fa-folder-tree"></i> <span>Pastas</span>
+                            </button>
+                            <button type="button" class="mode-switch-btn" id="btn-mode-playlists" title="Minhas Playlists">
+                                <i class="fa-solid fa-list-music fa-list-ul"></i> <span>Playlists</span>
+                            </button>
+                        </div>
+
+                        <div class="breadcrumbs-wrapper">
+                            <div id="root-crumb-container" style="flex-shrink: 0; display: flex; align-items: center;"></div>
+                            <div class="breadcrumbs breadcrumbs-container" id="breadcrumbs">
+                                <span class="crumb" data-path="/">/ Root</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <div id="anitsu-search-container" class="hidden search-pill-wrapper">
+                            <button type="button" id="btn-search-scope" class="search-scope-pill" title="Alternar entre Catálogo (Animes/MAL) e Nuvem (Todos os arquivos/Mangás/OSTs)">
+                                <i class="fa-solid fa-film"></i> <span>Catálogo</span>
+                            </button>
+                            <input type="text" id="anitsu-search" class="sort-dropdown search-input" placeholder="Buscar anime...">
+                            <button type="button" class="search-clear-btn hidden" id="btn-search-clear" title="Limpar busca">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            <kbd class="search-kbd" title="Pressione / ou Ctrl+K">/</kbd>
+                            <button class="btn-icon search-submit-btn" id="btn-anitsu-search" title="Pesquisar"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </div>
+
+                        <div class="view-mode-toggle">
+                            <button class="btn-view-mode active" id="btn-view-list" title="Modo Lista">
+                                <i class="fa-solid fa-list"></i>
+                            </button>
+                            <button class="btn-view-mode" id="btn-view-grid" title="Modo Grade">
+                                <i class="fa-solid fa-table-cells"></i>
+                            </button>
+                        </div>
+
+                        <button class="btn-icon" id="btn-refresh" title="Atualizar (segure 1.5s para sincronizar catálogo)"><i class="fa-solid fa-rotate-right"></i></button>
+                        <button class="btn-icon" id="btn-new-folder" title="Nova Pasta"><i class="fa-solid fa-folder-plus"></i></button>
+                        <button class="btn-icon bulk-action hidden" id="btn-dl-selected" title="Download dos Selecionados"><i class="fa-solid fa-download"></i></button>
+                        <button class="btn-icon" id="btn-upload" title="Upload de Arquivo"><i class="fa-solid fa-upload"></i></button>
+
+                        <button class="btn-icon btn-transfers-toggle" id="btn-toggle-transfers" title="Transferências (T)">
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
+                            <span id="transfers-badge" class="transfers-badge hidden">0</span>
+                        </button>
+
+                        <div class="user-profile-menu" id="user-profile-menu">
+                            <div class="user-profile-trigger" id="user-profile-trigger" title="Minha Conta">
+                                <span class="user-profile-name" id="user-profile-name">Carregando...</span>
+                                <img class="user-profile-avatar" id="user-profile-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar">
+                            </div>
+                            <div class="user-profile-dropdown glass" id="user-profile-dropdown">
+                                <button id="btn-settings" class="dropdown-item">
+                                    <i class="fa-solid fa-sliders"></i> Configurações
+                                </button>
+                                <button id="btn-open-downloads-menu" class="dropdown-item">
+                                    <i class="fa-solid fa-folder-open"></i> Pasta de Downloads
+                                </button>
+                                <button id="btn-about" class="dropdown-item">
+                                    <i class="fa-solid fa-circle-info"></i> Sobre &amp; Atalhos
+                                </button>
+                                <div class="dropdown-separator"></div>
+                                <button id="btn-logout" class="dropdown-item text-danger-item">
+                                    <i class="fa-solid fa-right-from-bracket"></i> Sair da Conta
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="file" id="file-uploader" multiple class="hidden">
+                </div>
+
+                <div class="panel-content">
+                    <div class="panel-content-split">
+                        <!-- Directory Tree Sidebar -->
+                        <div id="directory-tree-sidebar" class="directory-tree-panel">
+                            <div class="directory-tree-scroll">
+                                <div id="directory-tree"></div>
+                            </div>
+                            <div id="favorites-section" class="favorites-section hidden">
+                                <div class="favorites-header">
+                                    <i class="fa-solid fa-star"></i>
+                                    <span>Favoritos</span>
+                                </div>
+                                <div class="favorites-scroll">
+                                    <div id="favorites-list"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Central Content Area -->
+                        <div class="directory-content-panel">
+                            <div class="directory-content-scroll">
+                                <!-- Hero Anime Details Banner -->
+                                <div id="anime-details-header" class="hidden anime-details-header-style">
+                                    <div id="detail-backdrop" class="anime-detail-backdrop" aria-hidden="true"></div>
+                                    <a id="detail-cover-link" target="_blank" rel="noopener noreferrer" title="Ver no MyAnimeList" class="anime-detail-cover-link">
+                                        <img id="detail-cover" src="" class="anime-detail-img" alt="Capa do anime">
+                                    </a>
+                                    <div class="flex-1 anime-detail-body">
+                                        <h2 id="detail-title" class="anime-detail-title">Título</h2>
+                                        <h4 id="detail-jp-title" class="anime-detail-subtitle">Título Japonês</h4>
+                                        <div class="anime-detail-meta-row">
+                                            <span id="detail-status" class="badge-status">Status</span>
+                                            <span id="detail-score" class="badge-grey">N/A</span>
+                                            <span id="detail-eps" class="badge-grey">? eps</span>
+                                            <div class="anime-detail-actions">
+                                                <button id="detail-play-btn" class="btn-detail-play" title="Assistir pasta completa no player">
+                                                    <i class="fa-solid fa-play"></i> Assistir no MPV
+                                                </button>
+                                                <button id="detail-download-btn" class="btn-detail-reload btn-detail-download" title="Baixar pasta completa">
+                                                    <i class="fa-solid fa-download"></i> Baixar Pasta
+                                                </button>
+                                                <button id="detail-fav-btn" class="btn-detail-reload" title="Adicionar aos Favoritos">
+                                                    <i class="fa-regular fa-star"></i> Favorito
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div id="detail-genres-themes" class="anime-detail-genres-row"></div>
+                                        <p id="detail-synopsis" class="anime-detail-synopsis"></p>
+                                    </div>
+                                </div>
+
+                                <!-- Direct Cloud Search Results View -->
+                                <div id="cloud-search-view" class="hidden cloud-search-view"></div>
+
+                                <!-- Custom Playlists View -->
+                                <div id="playlists-view" class="hidden playlists-view">
+                                    <div class="playlists-sidebar">
+                                        <div class="playlists-sidebar-header">
+                                            <h3><i class="fa-solid fa-list-ul"></i> Playlists</h3>
+                                            <button type="button" id="btn-new-playlist" class="btn-pick-folder" title="Criar nova playlist">
+                                                <i class="fa-solid fa-plus"></i> Nova
+                                            </button>
+                                        </div>
+                                        <div id="playlists-sidebar-list" class="playlists-sidebar-list"></div>
+                                    </div>
+                                    <div class="playlists-detail" id="playlists-detail">
+                                        <div class="transfer-empty-state">
+                                            <i class="fa-solid fa-music"></i>
+                                            <p>Selecione ou crie uma playlist</p>
+                                            <span>Clique com o botão direito em qualquer vídeo ou áudio para adicioná-lo aqui.</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="catalog-filter-bar" class="hidden catalog-filter-bar-style"></div>
+                                <div id="anime-grid" class="hidden anime-grid-style"></div>
+
+                                <table class="file-list" id="explorer-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="col-check"><input type="checkbox" id="selectAll"></th>
+                                            <th>Nome</th>
+                                            <th>Tamanho</th>
+                                            <th>Modificado</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="file-list-body"></tbody>
+                                </table>
+                                <div id="file-grid-container" class="file-grid hidden"></div>
+                            </div>
+
+                            <!-- Footer Status Bar -->
+                            <div class="panel-footer" id="explorer-footer">
+                                <div class="panel-footer-stats">
+                                    <div class="panel-footer-item">
+                                        <i class="fa-solid fa-folder"></i>
+                                        <span id="footer-folders-count">0 pastas</span>
+                                    </div>
+                                    <div class="panel-footer-item">
+                                        <i class="fa-solid fa-file"></i>
+                                        <span id="footer-files-count">0 arquivos</span>
+                                    </div>
+                                    <div class="panel-footer-item">
+                                        <i class="fa-solid fa-database"></i>
+                                        <span id="footer-size-sum">0 B</span>
+                                    </div>
+                                </div>
+                                <div class="panel-footer-linux">
+                                    <span id="footer-mpv-pill" class="footer-mpv-pill hidden" title="Player nativo detectado"></span>
+                                    <span id="footer-disk-free" class="panel-footer-item hidden" title="Espaço livre no disco de downloads">
+                                        <i class="fa-solid fa-hard-drive"></i>
+                                        <span id="footer-disk-free-text"></span>
+                                    </span>
+                                    <button type="button" id="btn-open-downloads" class="btn-footer-action" title="Abrir pasta de downloads">
+                                        <i class="fa-solid fa-folder-open"></i> Downloads
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Floating Now Playing Dock -->
+                            <div id="now-playing" class="hidden now-playing-container">
+                                <div class="playing-equalizer-wrapper">
+                                    <div class="playing-equalizer">
+                                        <span class="eq-bar bar-1"></span>
+                                        <span class="eq-bar bar-2"></span>
+                                        <span class="eq-bar bar-3"></span>
+                                        <span class="eq-bar bar-4"></span>
+                                        <span class="eq-bar bar-5"></span>
+                                        <span class="eq-bar bar-6"></span>
+                                        <span class="eq-bar bar-7"></span>
+                                        <span class="eq-bar bar-8"></span>
+                                    </div>
+                                </div>
+                                <div class="now-playing-media-icon">
+                                    <i class="fa-solid fa-compact-disc mpv-media-disc"></i>
+                                </div>
+                                <div class="now-playing-info">
+                                    <div class="now-playing-badge">
+                                        <span class="badge-dot"></span> Reproduzindo no MPV
+                                    </div>
+                                    <div class="now-playing-text-container">
+                                        <span id="now-playing-text" class="now-playing-text-style"></span>
+                                    </div>
+                                </div>
+                                <button id="btn-stop-stream" class="btn-stop-stream-style" title="Parar Reprodução">
+                                    <i class="fa-solid fa-stop"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collapsible Transfer Drawer -->
+            <div class="panel glass transfer-panel collapsed" id="transfer-panel">
+                <div class="panel-header flex-between">
+                    <h3 class="m-0"><i class="fa-solid fa-cloud-arrow-down"></i> Transferências</h3>
+                    <div class="queue-controls flex gap-5">
+                        <button class="btn-icon" id="btn-cancel-all" title="Cancelar Todos os Downloads"><i class="fa-solid fa-xmark text-danger"></i></button>
+                        <button class="btn-icon" id="btn-clear-completed" title="Limpar Concluídos"><i class="fa-solid fa-broom text-secondary"></i></button>
+                        <button class="btn-icon" id="btn-queue-start" title="Iniciar Fila"><i class="fa-solid fa-play text-success"></i></button>
+                        <button class="btn-icon hidden" id="btn-queue-pause" title="Pausar Fila"><i class="fa-solid fa-pause text-warning"></i></button>
+                        <button class="btn-icon" id="btn-close-transfers" title="Recolher Painel"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="panel-content" id="transfer-list">
+                    <div class="transfer-empty-state" id="transfer-empty-state">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                        <p>Nenhuma transferência ativa</p>
+                        <span>Seus downloads aparecerão aqui em tempo real.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Context Menu -->
+        <div id="context-menu" class="hidden context-menu">
+            <div class="context-menu-item text-primary" id="ctx-open">
+                <i class="fa-solid fa-folder-open"></i> Abrir
+            </div>
+            <div class="context-menu-item text-primary hidden" id="ctx-read-cbz">
+                <i class="fa-solid fa-book-open"></i> Ler Mangá (CBZ)
+            </div>
+            <div class="context-menu-item text-success" id="ctx-play">
+                <i class="fa-solid fa-play"></i> Reproduzir
+            </div>
+            <div class="context-menu-item text-success hidden" id="ctx-play-from-here">
+                <i class="fa-solid fa-list-ol"></i> Assistir a partir daqui
+            </div>
+            <div class="context-menu-item hidden" id="ctx-add-playlist">
+                <i class="fa-solid fa-list-ul"></i> Adicionar à Playlist
+            </div>
+            <div class="context-menu-item" id="ctx-download">
+                <i class="fa-solid fa-download"></i> Download
+            </div>
+            <div class="context-menu-separator" id="ctx-separator"></div>
+            <div class="context-menu-item text-warning" id="ctx-add-favorite">
+                <i class="fa-solid fa-star"></i> Adicionar aos Favoritos
+            </div>
+            <div class="context-menu-item text-danger" id="ctx-remove-favorite">
+                <i class="fa-regular fa-star"></i> Remover dos Favoritos
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">
+        <div class="toast-row">
+            <span class="toast-icon"></span>
+            <span class="toast-msg"></span>
+        </div>
+        <div class="toast-bar-bg"><div class="toast-bar"></div></div>
+    </div>
+
+    <script src="socket.io.min.js"></script>
+    <script type="module" src="app.js?v=16"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "name": "anigui-web-linux",
+  "version": "4.1.0",
+  "description": "AniGUI — Interface Web moderna para Nuvem Anitsu (twicestans.moe) com MPV/VLC nativo, leitor CBZ, playlists e downloads paralelos",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:app": "node server.js --app",
+    "start:headless": "node server.js --no-open",
+    "build:win": "npx --yes @yao-pkg/pkg . --targets node22-win-x64 --output dist/AniGUI.exe --compress GZip",
+    "build:linux": "npx --yes @yao-pkg/pkg . --targets node22-linux-x64 --output dist/AniGUI --compress GZip"
+  },
+  "pkg": {
+    "assets": [
+      "public/**/*",
+      "src/**/*",
+      "client.config.json"
+    ]
+  },
+  "keywords": [
+    "anigui",
+    "anitsu",
+    "twicestans",
+    "anime",
+    "mpv",
+    "cbz",
+    "linux"
+  ],
+  "author": "AniGUI Contributors (Linux Web Port)",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "axios": "^1.14.0",
+    "busboy": "^1.6.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "form-data": "^4.0.5",
+    "fs-extra": "^11.3.4",
+    "socket.io": "^4.8.3",
+    "webdav": "^5.9.0"
+  }
+}
